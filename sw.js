@@ -8,7 +8,7 @@
    browser to download the new files.
    ============================================================ */
 
-const CACHE_NAME = "vocab-cards-v2";
+const CACHE_NAME = "vocab-cards-v3";
 
 /* Every file the app needs while offline. */
 const FILES_TO_CACHE = [
