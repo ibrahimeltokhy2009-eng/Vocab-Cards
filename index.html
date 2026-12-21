@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4f46e5">
+<meta name="description" content="بطاقات تعليمية لتعلّم الكلمات الإنجليزية مع المعنى بالعربية ومثال بسيط.">
+<title>بطاقات الكلمات الإنجليزية</title>
+
+<!-- ============================================================
+     PWA (Progressive Web App) lines.
+     "manifest.json" holds the app name, colours and icons.
+     The apple-* lines do the same job for iPhones and iPads.
+     ============================================================ -->
+<link rel="manifest" href="manifest.json" id="manifestLink">
+<script>
+  /* When the page is opened directly as a file (file://), the browser cannot
+     read the manifest, so we remove that link to keep the console clean.
+     The app still works; only installing and offline mode need a web server. */
+  if (location.protocol === "file:") {
+    var manifestLink = document.getElementById("manifestLink");
+    if (manifestLink) manifestLink.remove();
+  }
+</script>
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="بطاقات الكلمات">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+<style>
+  :root{
+    --bg1:#eef2ff;
+    --bg2:#f8fafc;
+    --ink:#0f172a;
+    --muted:#64748b;
+    --card:#ffffff;
+    --accent:#4f46e5;
+    --accent-soft:#eef2ff;
+    --know:#16a34a;
+    --review:#b45309;
+    --review-line:#fcd34d;
+    --line:#e2e8f0;
+    --shadow:0 12px 30px rgba(15,23,42,.10), 0 2px 8px rgba(15,23,42,.05);
+    --radius:22px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  [hidden]{display:none !important}
+  body{
+    min-height:100vh;
+    min-height:100dvh;
+    background:radial-gradient(120% 85% at 50% 0%, var(--bg1), var(--bg2) 62%);
+    color:var(--ink);
+    font-family:"Segoe UI","Noto Naskh Arabic","Geeza Pro",Tahoma,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    display:flex;
+    justify-content:center;
+    padding:16px 14px calc(22px + env(safe-area-inset-bottom));
+    -webkit-font-smoothing:antialiased;
+  }
+  .app{width:100%;max-width:460px;display:flex;flex-direction:column;gap:12px}
+
+  /* ---------- header ---------- */
+  .head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:2px}
+  h1{font-size:1.3rem;line-height:1.3;margin:0;letter-spacing:-.2px}
+  .sub{margin:5px 0 0;font-size:.78rem;color:var(--muted)}
+  .head-actions{display:flex;gap:6px;flex-shrink:0}
+  .ghost{
+    background:#fff;border:1px solid var(--line);color:var(--muted);
+    font:inherit;font-size:.76rem;padding:8px 13px;border-radius:999px;
+    cursor:pointer;white-space:nowrap;transition:transform .12s,color .2s,border-color .2s;
+  }
+  .ghost:hover{color:var(--ink);border-color:#cbd5e1}
+  .ghost:active{transform:scale(.97)}
+
+  /* ---------- chips + progress ---------- */
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{
+    background:#fff;border:1px solid var(--line);border-radius:999px;
+    padding:6px 12px;font-size:.76rem;color:var(--muted);
+    display:inline-flex;align-items:center;gap:6px;
+  }
+  .chip b{color:var(--ink);font-weight:700}
+  .chip.good{background:#f0fdf4;border-color:#bbf7d0;color:#15803d}
+  .chip.good b{color:#15803d}
+
+  .study{display:flex;flex-direction:column;gap:12px}
+
+  .progress{
+    background:#fff;border:1px solid var(--line);border-radius:16px;
+    padding:11px 13px;display:flex;flex-direction:column;gap:8px;
+    box-shadow:0 1px 2px rgba(15,23,42,.04);
+  }
+  .progress-top{display:flex;justify-content:space-between;gap:8px;font-size:.76rem;color:var(--muted)}
+  .progress-top b{color:var(--ink);font-weight:700}
+  .track{height:9px;background:#eef2f7;border-radius:999px;overflow:hidden}
+  .track > span{
+    display:block;height:100%;width:0%;border-radius:999px;
+    background:linear-gradient(90deg,#818cf8,#4f46e5);
+    transition:width .35s ease;
+  }
+
+  /* ---------- flashcard ---------- */
+  .stage{perspective:1200px}
+  .card{
+    position:relative;width:100%;
+    height:clamp(290px,44vh,360px);
+    cursor:pointer;outline:none;
+    transform-style:preserve-3d;
+    transition:transform .55s cubic-bezier(.4,.2,.2,1);
+    border-radius:var(--radius);
+  }
+  .card.flipped{transform:rotateY(180deg)}
+  .card:focus-visible{box-shadow:0 0 0 3px rgba(79,70,229,.35);border-radius:var(--radius)}
+  .face{
+    position:absolute;inset:0;
+    backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    background:var(--card);border:1px solid #eef1f6;border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:24px 20px;text-align:center;overflow:hidden;
+  }
+  .face.back{transform:rotateY(180deg);background:linear-gradient(180deg,#ffffff,#fbfcff)}
+
+  .badge{
+    font-size:.7rem;font-weight:600;color:var(--accent);background:var(--accent-soft);
+    border-radius:999px;padding:4px 11px;margin-bottom:16px;
+  }
+  .word{
+    font-family:Georgia,"Times New Roman",serif;
+    font-size:clamp(2rem,9vw,2.6rem);font-weight:700;letter-spacing:-.5px;
+    line-height:1.15;direction:ltr;word-break:break-word;max-width:100%;
+  }
+  .tap-hint{margin-top:20px;font-size:.74rem;color:#94a3b8}
+
+  .back-word{
+    font-family:Georgia,"Times New Roman",serif;font-size:.95rem;
+    color:#94a3b8;letter-spacing:.4px;direction:ltr;margin-bottom:10px;
+  }
+  .meaning{font-size:clamp(1.55rem,7vw,1.95rem);font-weight:700;line-height:1.4}
+  .divider{width:44px;height:3px;border-radius:99px;background:var(--accent-soft);margin:14px 0 12px}
+  .example{
+    font-family:Georgia,"Times New Roman",serif;font-style:italic;
+    font-size:.98rem;line-height:1.6;color:var(--muted);
+    direction:ltr;text-align:center;max-width:100%;
+  }
+
+  /* ---------- answer buttons ---------- */
+  .answers{
+    display:flex;gap:10px;
+    opacity:0;transform:translateY(8px);pointer-events:none;
+    transition:opacity .22s ease,transform .22s ease;
+  }
+  .answers.visible{opacity:1;transform:none;pointer-events:auto}
+  .btn{
+    flex:1;font:inherit;font-weight:700;font-size:1rem;
+    border:0;border-radius:16px;padding:16px 10px;cursor:pointer;
+    transition:transform .12s ease,box-shadow .2s ease;
+    touch-action:manipulation;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn.know{background:var(--know);color:#fff;box-shadow:0 8px 18px rgba(22,163,74,.22)}
+  .btn.review{background:#fff;color:var(--review);border:1.5px solid var(--review-line);box-shadow:0 8px 18px rgba(217,119,6,.10)}
+
+
+  /* ---------- end screen ---------- */
+  .end{
+    background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:24px 20px;
+    display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;
+  }
+  .end-mark{
+    width:54px;height:54px;border-radius:50%;
+    background:var(--accent-soft);color:var(--accent);
+    display:flex;align-items:center;justify-content:center;
+    font-size:1.55rem;font-weight:700;line-height:1;
+  }
+  .end h2{margin:0;font-size:1.05rem;font-weight:700}
+  .score{
+    font-size:2.5rem;font-weight:800;letter-spacing:-1.5px;color:var(--accent);
+    line-height:1;direction:ltr;
+  }
+  .end-track{width:100%;height:9px;background:#eef2f7;border-radius:999px;overflow:hidden}
+  .end-track > span{
+    display:block;height:100%;width:0%;border-radius:999px;
+    background:linear-gradient(90deg,#818cf8,#4f46e5);transition:width .4s ease;
+  }
+  .end-msg{margin:0;font-size:.88rem;color:var(--muted);line-height:1.6}
+  .end-note{margin:0;font-size:.8rem;color:#15803d;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:10px 12px;line-height:1.6}
+  .end-actions{width:100%;display:flex;flex-direction:column;gap:9px;margin-top:4px}
+  .btn.wide{width:100%;flex:none}
+  .btn.primary{background:var(--accent);color:#fff;box-shadow:0 8px 18px rgba(79,70,229,.22)}
+  .btn.ghostbtn{background:#fff;color:var(--muted);border:1px solid var(--line);box-shadow:none;font-size:.9rem;padding:13px 10px}
+
+  /* ---------- my words screen (add + delete) ---------- */
+  .manage{
+    background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:18px 16px;
+    display:flex;flex-direction:column;gap:14px;
+  }
+  .manage-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .manage-head h2{margin:0;font-size:1.05rem}
+  .manage-sub{margin:0;font-size:.78rem;color:var(--muted);line-height:1.7}
+
+  .addform{display:flex;flex-direction:column;gap:6px}
+  .addform label{font-size:.78rem;color:var(--muted);font-weight:600;margin-top:4px}
+  .addform input{
+    font:inherit;font-size:.95rem;padding:11px 12px;border-radius:12px;
+    border:1px solid var(--line);background:#fbfcfe;color:var(--ink);
+    width:100%;transition:border-color .2s,box-shadow .2s;
+  }
+  .addform input:focus{
+    outline:none;border-color:#a5b4fc;background:#fff;
+    box-shadow:0 0 0 3px rgba(79,70,229,.12);
+  }
+  .addform .btn{margin-top:10px}
+  .form-msg{margin:6px 0 0;font-size:.78rem;min-height:1.2em;color:var(--know);line-height:1.5}
+  .form-msg.bad{color:#b91c1c}
+
+  .mywords{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:14px}
+  .mywords h3{margin:0;font-size:.85rem;color:var(--muted);font-weight:600}
+  .mylist{
+    list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;
+    max-height:230px;overflow:auto;
+  }
+  .mylist li{
+    display:flex;align-items:center;gap:9px;
+    background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:9px 11px;
+  }
+  .mylist .w{
+    font-family:Georgia,"Times New Roman",serif;font-weight:700;
+    direction:ltr;font-size:.92rem;flex-shrink:0;
+  }
+  .mylist .m{
+    font-size:.85rem;color:var(--muted);flex:1;min-width:0;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .mylist .del{
+    background:#fff;border:1px solid #fecaca;color:#b91c1c;
+    font:inherit;font-size:.74rem;padding:6px 11px;border-radius:999px;
+    cursor:pointer;white-space:nowrap;flex-shrink:0;
+  }
+  .mylist .del:hover{background:#fef2f2}
+  .mylist .del:active{transform:scale(.97)}
+
+  /* ---------- install bar (only shows when the browser offers it) ---------- */
+  .installbar{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    background:#eef2ff;border:1px solid #c7d2fe;border-radius:14px;
+    padding:9px 12px;font-size:.78rem;color:#3730a3;
+  }
+  .installbar button{
+    background:var(--accent);color:#fff;border:0;font:inherit;font-size:.78rem;
+    font-weight:700;padding:8px 14px;border-radius:999px;cursor:pointer;white-space:nowrap;
+  }
+
+  .foot{text-align:center;font-size:.7rem;color:#a3aebf;margin:2px 0 0;line-height:1.7}
+
+  @media (max-height:640px){
+    .card{height:250px}
+    .face{padding:16px 14px}
+    .foot{display:none}
+    .app{gap:10px}
+  }
+  @media (max-height:560px){
+    .card{height:205px}
+    .badge{margin-bottom:10px}
+    .tap-hint{margin-top:12px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="head">
+    <div>
+      <h1>بطاقات الكلمات الإنجليزية</h1>
+      <p class="sub">إنجليزي ← عربي · مستوى الصف الخامس</p>
+    </div>
+    <div class="head-actions">
+      <button id="openManage" class="ghost" type="button" title="أضف كلماتك الخاصة">كلماتي</button>
+      <button id="resetTop" class="ghost" type="button" title="حذف التقدم المحفوظ">تصفير</button>
+    </div>
+  </header>
+
+  <div class="chips">
+    <span class="chip good">تعرفها: <b id="knownCount">0</b></span>
+    <span class="chip">كل الكلمات: <b id="totalCount">0</b></span>
+  </div>
+
+  <!-- ===== study area: progress, card, buttons, end screen ===== -->
+  <div id="studyArea" class="study">
+
+    <div class="progress" id="progressPanel">
+      <div class="progress-top">
+        <span id="cardNo">البطاقة 0 من 0</span>
+        <span><b id="remaining">0</b> متبقية</span>
+      </div>
+      <div class="track"><span id="bar"></span></div>
+    </div>
+
+    <div class="stage">
+      <div id="card" class="card" role="button" tabindex="0" aria-label="اقلب البطاقة لرؤية المعنى">
+        <div class="face front">
+          <span class="badge" id="typeBadge">اسم</span>
+          <div class="word" id="frontWord">—</div>
+          <div class="tap-hint">اضغط على البطاقة لرؤية المعنى</div>
+        </div>
+        <div class="face back">
+          <div class="back-word" id="backWord">—</div>
+          <div class="meaning" id="backMeaning">—</div>
+          <div class="divider"></div>
+          <div class="example" id="backExample"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="answers" class="answers">
+      <button id="knowBtn" class="btn know" type="button">أعرفها</button>
+      <button id="reviewBtn" class="btn review" type="button">أراجعها</button>
+    </div>
+
+    <section id="endScreen" class="end" hidden>
+      <div class="end-mark">✓</div>
+      <h2>انتهت الجولة</h2>
+      <div class="score" id="scoreBig">0 / 0</div>
+      <div class="end-track"><span id="endBar"></span></div>
+      <p class="end-msg" id="scoreMsg"></p>
+      <p class="end-note" id="allDoneNote" hidden>أتقنت كل كلمات القائمة. يمكنك مراجعتها كلها أو تصفير التقدم للبدء من جديد.</p>
+      <div class="end-actions">
+        <button id="againReview" class="btn wide review" type="button" hidden>أعد البطاقات التي راجعتها</button>
+        <button id="nextRound" class="btn wide primary" type="button">جولة جديدة</button>
+        <button id="resetEnd" class="btn wide ghostbtn" type="button">تصفير التقدم</button>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ===== my words screen: add a word, see your words, delete one ===== -->
+  <section id="manageScreen" class="manage" hidden>
+    <div class="manage-head">
+      <h2>كلماتي</h2>
+      <button id="closeManage" class="ghost" type="button">رجوع</button>
+    </div>
+
+    <p class="manage-sub">أضف كلمة جديدة. تُحفظ على هذا الجهاز وتظهر مع بطاقات القائمة.</p>
+
+    <form id="addForm" class="addform" autocomplete="off" novalidate>
+      <label for="enInput">الكلمة بالإنجليزية</label>
+      <input id="enInput" name="en" type="text" dir="ltr" placeholder="word" maxlength="40" required>
+
+      <label for="arInput">المعنى بالعربية</label>
+      <input id="arInput" name="ar" type="text" placeholder="المعنى" maxlength="40" required>
+
+      <label for="exInput">جملة مثال (اختياري)</label>
+      <input id="exInput" name="ex" type="text" dir="ltr" placeholder="A short example sentence." maxlength="90">
+
+      <button class="btn primary" type="submit">أضف الكلمة</button>
+      <p id="formMsg" class="form-msg" role="status" aria-live="polite"></p>
+    </form>
+
+    <div class="mywords">
+      <h3>الكلمات التي أضفتها (<b id="myCount">0</b>)</h3>
+      <ul id="myList" class="mylist"></ul>
+      <p id="emptyMsg" class="manage-sub">لم تضف أي كلمة بعد.</p>
+    </div>
+  </section>
+
+  <!-- ===== install button: appears only when the browser offers it ===== -->
+  <div id="installBar" class="installbar" hidden>
+    <span>ثبّت التطبيق على جهازك</span>
+    <button id="installBtn" type="button">تثبيت</button>
+  </div>
+
+  <p class="foot">يُحفظ تقدمك وكلماتك تلقائيًا على هذا الجهاز.</p>
+</div>
+
+<script>
+/* ============================================================
+   WORD LIST  ←  edit this list to change the starter flashcards.
+
+   To ADD a word: copy one line between the [ ] brackets and
+   change the four values:
+       en   : the English word
+       ar   : the Arabic meaning
+       ex   : one short English example sentence
+       type : noun / verb / adjective / adverb  (a small label)
+
+   To CHANGE a word: edit the text between the "quotes".
+   To DELETE a word: remove its whole line, including the comma.
+
+   Keep the quotes " " and the commas , exactly where they are,
+   and do not delete the [ ] or the ]; at the end.
+
+   (You can also add words from inside the app: the "كلماتي" button.)
+   ============================================================ */
+const STARTER_WORDS = [
+  { en: "brave",      ar: "شجاع",    ex: "The brave boy helped his little sister.",     type: "adjective" },
+  { en: "careful",    ar: "حَذِر",   ex: "Be careful when you cross the street.",       type: "adjective" },
+  { en: "borrow",     ar: "يستعير",  ex: "Can I borrow your pencil, please?",           type: "verb" },
+  { en: "arrive",     ar: "يصل",     ex: "We arrive at school at eight o'clock.",      type: "verb" },
+  { en: "choose",     ar: "يختار",   ex: "Please choose a book from the shelf.",        type: "verb" },
+  { en: "delicious",  ar: "لذيذ",    ex: "The cake my mother made is delicious.",       type: "adjective" },
+  { en: "promise",    ar: "يَعِد",   ex: "I promise to finish my homework.",            type: "verb" },
+  { en: "quiet",      ar: "هادئ",    ex: "Please be quiet in the library.",             type: "adjective" },
+  { en: "remember",   ar: "يتذكر",   ex: "I remember my friend's birthday.",            type: "verb" },
+  { en: "heavy",      ar: "ثقيل",    ex: "This box is too heavy to carry.",             type: "adjective" },
+  { en: "honest",     ar: "صادق",    ex: "An honest person always tells the truth.",    type: "adjective" },
+  { en: "invite",     ar: "يدعو",    ex: "I will invite my friends to my party.",       type: "verb" },
+  { en: "neighbour",  ar: "جار",     ex: "Our neighbour has a small garden.",           type: "noun" },
+  { en: "repeat",     ar: "يكرر",    ex: "Please repeat the sentence after me.",        type: "verb" },
+  { en: "share",      ar: "يشارك",   ex: "We share our toys with our friends.",         type: "verb" },
+  { en: "tidy",       ar: "مرتب",    ex: "Her room is always clean and tidy.",          type: "adjective" },
+  { en: "weather",    ar: "الطقس",   ex: "The weather is hot in summer.",               type: "noun" },
+  { en: "early",      ar: "مبكرًا",  ex: "I wake up early on school days.",             type: "adverb" },
+  { en: "library",    ar: "مكتبة",   ex: "We borrow books from the library.",           type: "noun" },
+  { en: "understand", ar: "يفهم",    ex: "Now I understand the lesson.",                type: "verb" }
+];
+
+/* ---------- settings ---------- */
+const KNOWN_KEY    = "vocab-cards-known-v1";     // the saved progress (same key as before)
+const MY_WORDS_KEY = "vocab-cards-my-words-v1";  // the words he adds himself
+const TYPE_LABEL   = { noun: "اسم", verb: "فعل", adjective: "صفة", adverb: "ظرف" };
+
+/* ---------- state ---------- */
+let myWords = loadMyWords();  // the words he added himself
+let deck = [];                // starter words + his words (filled by refreshDeck)
+let known = loadKnown();      // keys of the words he already knows
+let round = [];               // the cards of the current round
+let index = 0;                // which card we are on
+let flipped = false;          // is the current card showing its back?
+let knownThisRound = 0;       // score of the current round
+let review = [];              // cards marked "أراجعها" in this round
+let installEvent = null;      // the browser's "install this app" event
+
+/* ---------- storage: progress ---------- */
+function loadKnown() {
+  try {
+    const raw = localStorage.getItem(KNOWN_KEY);
+    if (!raw) return new Set();
+    const list = JSON.parse(raw);
+    return new Set(Array.isArray(list) ? list.filter(function (x) { return typeof x === "string"; }) : []);
+  } catch (err) {
+    return new Set();   // storage may be blocked (private mode, file://)
+  }
+}
+function saveKnown() {
+  try {
+    localStorage.setItem(KNOWN_KEY, JSON.stringify(Array.from(known)));
+  } catch (err) { /* the app still works, progress just is not saved */ }
+}
+
+/* ---------- storage: the words he added ---------- */
+function loadMyWords() {
+  try {
+    const raw = localStorage.getItem(MY_WORDS_KEY);
+    if (!raw) return [];
+    const list = JSON.parse(raw);
+    if (!Array.isArray(list)) return [];
+    return list
+      .filter(function (w) {
+        return w && typeof w.en === "string" && typeof w.ar === "string";
+      })
+      .map(function (w) {
+        return {
+          key: (typeof w.key === "string" && w.key) ? w.key : makeKey(),
+          en: w.en,
+          ar: w.ar,
+          ex: typeof w.ex === "string" ? w.ex : "",
+          type: "",
+          mine: true
+        };
+      });
+  } catch (err) {
+    return [];
+  }
+}
+function saveMyWords() {
+  try {
+    localStorage.setItem(MY_WORDS_KEY, JSON.stringify(myWords));
+  } catch (err) { /* same as above: the app keeps working */ }
+}
+
+/* A short unique id for a word he adds.
+   The starter words use the English word itself as their key, so old
+   saved progress keeps working. His own words use an id instead, so a
+   word like "book" he adds twice never collides with anything. */
+function makeKey() {
+  return "my-" + Date.now().toString(36) + "-" + Math.floor(Math.random() * 1000);
+}
+
+/* ---------- the deck = starter words + his words ---------- */
+function refreshDeck() {
+  const starter = STARTER_WORDS.map(function (w) {
+    return { key: w.en, en: w.en, ar: w.ar, ex: w.ex, type: w.type, mine: false };
+  });
+  deck = starter.concat(myWords);
+}
+
+/* ---------- helpers ---------- */
+function el(id) { return document.getElementById(id); }
+function shuffle(list) {
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = list[i]; list[i] = list[j]; list[j] = tmp;
+  }
+  return list;
+}
+function unknownWords() {
+  return deck.filter(function (w) { return !known.has(w.key); });
+}
+
+/* ---------- round flow ---------- */
+function startRound(cards) {
+  round = shuffle(cards.slice());
+  index = 0;
+  flipped = false;
+  knownThisRound = 0;
+  review = [];
+  el("endScreen").hidden = true;
+  el("card").hidden = false;
+  el("progressPanel").hidden = false;
+  el("answers").hidden = false;
+  el("answers").classList.remove("visible");
+  el("card").classList.remove("flipped");
+  renderCard();
+}
+
+function renderCard() {
+  if (index >= round.length) { showEnd(); return; }
+
+  const w = round[index];
+  flipped = false;
+
+  el("card").classList.remove("flipped");
+  el("frontWord").textContent = w.en;
+  el("backWord").textContent = w.en;
+  el("backMeaning").textContent = w.ar;
+  el("backExample").textContent = w.ex;
+
+  /* Starter words have a type label (noun / verb ...).
+     His own words do not, so they get a small "كلمتي" label instead. */
+  if (w.mine) {
+    el("typeBadge").textContent = "كلمتي";
+    el("typeBadge").hidden = false;
+  } else {
+    const label = TYPE_LABEL[String(w.type || "").toLowerCase()] || "";
+    el("typeBadge").textContent = label;
+    el("typeBadge").hidden = !label;
+  }
+
+  el("cardNo").textContent = "البطاقة " + (index + 1) + " من " + round.length;
+  el("remaining").textContent = String(round.length - index);
+  el("bar").style.width = (index / round.length * 100) + "%";
+
+  el("answers").classList.remove("visible");
+  updateKnownCounter();
+}
+
+function flipCard() {
+  if (index >= round.length || flipped) return;
+  flipped = true;
+  el("card").classList.add("flipped");
+  el("answers").classList.add("visible");
+}
+
+function answer(isKnown) {
+  if (!flipped) return;
+  const w = round[index];
+
+  if (isKnown) {
+    known.add(w.key);
+    knownThisRound++;
+    saveKnown();
+  } else {
+    review.push(w);
+  }
+
+  index++;
+  renderCard();
+}
+
+function showEnd() {
+  el("card").hidden = true;
+  el("answers").hidden = true;
+  el("answers").classList.remove("visible");
+  el("progressPanel").hidden = true;
+  el("endScreen").hidden = false;
+
+  const total = round.length;
+  const score = knownThisRound;
+  const pct = total ? Math.round(score / total * 100) : 0;
+
+  el("scoreBig").textContent = score + " / " + total;
+  el("endBar").style.width = pct + "%";
+
+  let msg;
+  if (pct === 100) msg = "ممتاز! عرفت كل بطاقات هذه الجولة.";
+  else if (pct >= 70) msg = "جيد جدًا، عرفت " + score + " من " + total + ". راجع البطاقات القليلة الباقية.";
+  else if (pct >= 40) msg = "بداية جيدة، عرفت " + score + " من " + total + ". كرر البطاقات التي راجعتها.";
+  else msg = "لا بأس، راجع البطاقات ثم حاول مرة أخرى. عرفت " + score + " من " + total + ".";
+  el("scoreMsg").textContent = msg;
+
+  const left = unknownWords().length;
+  el("allDoneNote").hidden = left > 0;
+
+  const again = el("againReview");
+  if (review.length > 0) {
+    again.hidden = false;
+    again.textContent = "أعد البطاقات التي راجعتها (" + review.length + ")";
+  } else {
+    again.hidden = true;
+  }
+
+  el("nextRound").textContent = left
+    ? "جولة جديدة بالكلمات المتبقية (" + left + ")"
+    : "جولة بكل الكلمات (" + deck.length + ")";
+
+  updateKnownCounter();
+}
+
+function showAllDone() {
+  el("card").hidden = true;
+  el("answers").hidden = true;
+  el("answers").classList.remove("visible");
+  el("progressPanel").hidden = true;
+  el("endScreen").hidden = false;
+
+  el("scoreBig").textContent = deck.length + " / " + deck.length;
+  el("endBar").style.width = "100%";
+  el("scoreMsg").textContent = "أنت تعرف كل كلمات القائمة. أحسنت!";
+  el("allDoneNote").hidden = false;
+  el("againReview").hidden = true;
+  el("nextRound").textContent = "جولة بكل الكلمات (" + deck.length + ")";
+  updateKnownCounter();
+}
+
+function updateKnownCounter() {
+  let count = 0;
+  deck.forEach(function (w) { if (known.has(w.key)) count++; });
+  el("knownCount").textContent = String(count);
+  el("totalCount").textContent = String(deck.length);
+}
+
+function resetProgress() {
+  if (!window.confirm("سيتم حذف كل الكلمات المحفوظة كـ«أعرفها». هل تريد المتابعة؟")) return;
+  known = new Set();
+  saveKnown();
+  startRound(deck);
+}
+
+/* ============================================================
+   MY WORDS: the "كلماتي" screen
+   ============================================================ */
+function openManage() {
+  el("studyArea").hidden = true;
+  el("manageScreen").hidden = false;
+  showFormMsg("", false);
+  renderMyWords();
+}
+
+function closeManage() {
+  el("manageScreen").hidden = true;
+  el("studyArea").hidden = false;
+  /* If a word was deleted, the current round may be shorter now. */
+  if (round.length && index >= round.length) showEnd();
+  else if (round.length) renderCard();
+}
+
+function showFormMsg(text, isBad) {
+  const msg = el("formMsg");
+  msg.textContent = text;
+  if (isBad) msg.classList.add("bad");
+  else msg.classList.remove("bad");
+}
+
+/* Draw the list of the words he added, newest first. */
+function renderMyWords() {
+  const list = el("myList");
+  list.textContent = "";                 // empty the list before redrawing
+
+  el("myCount").textContent = String(myWords.length);
+  el("emptyMsg").hidden = myWords.length > 0;
+
+  myWords.slice().reverse().forEach(function (w) {
+    const li = document.createElement("li");
+
+    const en = document.createElement("span");
+    en.className = "w";
+    en.textContent = w.en;               // textContent keeps his text safe
+
+    const ar = document.createElement("span");
+    ar.className = "m";
+    ar.textContent = w.ar;
+
+    const del = document.createElement("button");
+    del.type = "button";
+    del.className = "del";
+    del.textContent = "حذف";
+    del.setAttribute("data-key", w.key);
+    del.setAttribute("aria-label", "حذف كلمة " + w.en);
+
+    li.appendChild(en);
+    li.appendChild(ar);
+    li.appendChild(del);
+    list.appendChild(li);
+  });
+}
+
+/* The form was sent: check it, then add the word. */
+function handleAddWord(event) {
+  event.preventDefault();               // stop the page from reloading
+
+  const en = el("enInput").value.trim();
+  const ar = el("arInput").value.trim();
+  const ex = el("exInput").value.trim();
+
+  if (!en || !ar) {
+    showFormMsg("اكتب الكلمة بالإنجليزية والمعنى بالعربية.", true);
+    return;
+  }
+
+  const alreadyThere = deck.some(function (w) {
+    return w.en.toLowerCase() === en.toLowerCase();
+  });
+  if (alreadyThere) {
+    showFormMsg("هذه الكلمة موجودة في القائمة بالفعل.", true);
+    return;
+  }
+
+  myWords.push({ key: makeKey(), en: en, ar: ar, ex: ex, type: "", mine: true });
+  saveMyWords();
+  refreshDeck();
+  updateKnownCounter();
+  renderMyWords();
+
+  el("addForm").reset();
+  showFormMsg("تمت إضافة الكلمة ✓ ستظهر في الجولة القادمة.", false);
+  el("enInput").focus();
+}
+
+/* Delete one of his words. */
+function deleteWord(key) {
+  const word = myWords.filter(function (w) { return w.key === key; })[0];
+  if (!word) return;
+
+  if (!window.confirm("حذف الكلمة «" + word.en + "» من القائمة؟")) return;
+
+  myWords = myWords.filter(function (w) { return w.key !== key; });
+  saveMyWords();
+
+  known.delete(key);      // forget its progress too
+  saveKnown();
+
+  refreshDeck();
+  updateKnownCounter();
+  renderMyWords();
+
+  /* Take it out of the round being played, if it is there. */
+  let pos = -1;
+  for (let i = 0; i < round.length; i++) {
+    if (round[i].key === key) { pos = i; break; }
+  }
+  if (pos !== -1) {
+    round.splice(pos, 1);
+    if (pos < index) index--;   // the card we are on moved one place
+  }
+
+  showFormMsg("تم حذف الكلمة.", false);
+}
+
+/* ---------- wire up ---------- */
+el("card").addEventListener("click", flipCard);
+el("card").addEventListener("keydown", function (e) {
+  if (e.key === " " || e.key === "Enter") { e.preventDefault(); flipCard(); }
+});
+el("knowBtn").addEventListener("click", function () { answer(true); });
+el("reviewBtn").addEventListener("click", function () { answer(false); });
+el("resetTop").addEventListener("click", resetProgress);
+el("resetEnd").addEventListener("click", resetProgress);
+
+el("againReview").addEventListener("click", function () {
+  if (review.length) startRound(review);
+});
+el("nextRound").addEventListener("click", function () {
+  const left = unknownWords();
+  startRound(left.length ? left : deck);
+});
+
+el("openManage").addEventListener("click", openManage);
+el("closeManage").addEventListener("click", closeManage);
+el("addForm").addEventListener("submit", handleAddWord);
+/* Typing in the form clears the old message. */
+el("addForm").addEventListener("input", function () { showFormMsg("", false); });
+el("myList").addEventListener("click", function (event) {
+  const btn = event.target.closest("button.del");
+  if (btn) deleteWord(btn.getAttribute("data-key"));
+});
+
+/* ============================================================
+   PWA: install the app, and register the service worker
+   ============================================================ */
+
+/* The browser fires this event when the app can be installed.
+   We keep it so our own "تثبيت" button can show the same prompt. */
+const runningInstalled =
+  window.matchMedia("(display-mode: standalone)").matches ||
+  window.navigator.standalone === true;
+
+if (runningInstalled) {
+  el("installBar").hidden = true;   // already installed: nothing to offer
+}
+
+window.addEventListener("beforeinstallprompt", function (event) {
+  event.preventDefault();      // do not show the small browser banner
+  installEvent = event;
+  if (!runningInstalled) el("installBar").hidden = false;
+});
+
+el("installBtn").addEventListener("click", function () {
+  if (!installEvent) return;
+  installEvent.prompt();       // show the browser's install question
+  installEvent.userChoice.then(function () {
+    installEvent = null;
+    el("installBar").hidden = true;
+  });
+});
+
+/* The app was installed: hide the bar. */
+window.addEventListener("appinstalled", function () {
+  installEvent = null;
+  el("installBar").hidden = true;
+});
+
+/* The service worker is what makes the app work offline.
+   It only runs on a real web address (http:// or https://).
+   If the page is opened directly from a file (file://), or the browser
+   is old, we skip this part: the app still works, just without offline. */
+if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("sw.js")
+      .then(function () { console.log("Offline mode is ready."); })
+      .catch(function (err) { console.log("Offline mode is off:", err); });
+  });
+} else {
+  console.log("Opened as a local file: the app works, offline mode is off.");
+}
+
+/* ---------- start ---------- */
+(function boot() {
+  refreshDeck();
+  updateKnownCounter();
+
+  if (!deck.length) {
+    el("frontWord").textContent = "أضف كلمات";
+    el("backMeaning").textContent = "لا توجد كلمات في القائمة";
+    return;
+  }
+  const left = unknownWords();
+  if (!left.length) { showAllDone(); return; }
+  startRound(left);
+})();
+</script>
+</body>
+</html>
