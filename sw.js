@@ -8,15 +8,15 @@
    browser to download the new files.
    ============================================================ */
 
-const CACHE_NAME = "vocab-cards-v1";
+const CACHE_NAME = "vocab-cards-v2";
 
 /* Every file the app needs while offline. */
 const FILES_TO_CACHE = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./icon-192.png",
-  "./icon-512.png"
+  "./icon-192_2.png",
+  "./icon-512_3.png"
 ];
 
 /* 1) INSTALL: download all the files and put them in the cache. */
