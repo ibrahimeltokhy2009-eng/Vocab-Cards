@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#4f46e5">
-<meta name="description" content="بطاقات تعليمية لتعلّم الكلمات الإنجليزية مع المعنى بالعربية ومثال بسيط.">
+<meta name="description" content="بطاقات تعليمية لتعلّم الكلمات الإنجليزية: بطاقات، اختيار من متعدد، صح أو خطأ، وكتابة الكلمة.">
 <title>بطاقات الكلمات الإنجليزية</title>
 
 <!-- ============================================================
@@ -92,7 +92,7 @@
     padding:11px 13px;display:flex;flex-direction:column;gap:8px;
     box-shadow:0 1px 2px rgba(15,23,42,.04);
   }
-  .progress-top{display:flex;justify-content:space-between;gap:8px;font-size:.76rem;color:var(--muted)}
+  .progress-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.76rem;color:var(--muted)}
   .progress-top b{color:var(--ink);font-weight:700}
   .track{height:9px;background:#eef2f7;border-radius:999px;overflow:hidden}
   .track > span{
@@ -100,8 +100,38 @@
     background:linear-gradient(90deg,#818cf8,#4f46e5);
     transition:width .35s ease;
   }
+  .mini{
+    background:#fff;border:1px solid var(--line);color:var(--muted);
+    font:inherit;font-size:.7rem;padding:4px 10px;border-radius:999px;cursor:pointer;
+  }
+  .mini:hover{color:var(--ink);border-color:#cbd5e1}
+
+  /* ---------- setup (home) screen ---------- */
+  .setup{
+    background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:18px 16px;
+    display:flex;flex-direction:column;gap:14px;
+  }
+  .field{display:flex;flex-direction:column;gap:7px}
+  .flabel{font-size:.78rem;color:var(--muted);font-weight:600}
+  .seg{display:flex;gap:7px;flex-wrap:wrap}
+  .seg button{
+    flex:1 1 30%;min-width:78px;font:inherit;font-size:.83rem;font-weight:600;
+    padding:11px 8px;border-radius:12px;border:1px solid var(--line);
+    background:#fbfcfe;color:var(--muted);cursor:pointer;
+    transition:transform .12s,background .2s,color .2s,border-color .2s;
+    white-space:nowrap;
+  }
+  .seg button:hover{border-color:#c7d2fe;color:var(--ink)}
+  .seg button:active{transform:scale(.97)}
+  .seg button.on{
+    background:var(--accent);border-color:var(--accent);color:#fff;
+    box-shadow:0 6px 14px rgba(79,70,229,.25);
+  }
+  .setup-note{margin:0;font-size:.76rem;color:var(--muted);line-height:1.7;text-align:center}
 
   /* ---------- flashcard ---------- */
+  .flashblock{display:flex;flex-direction:column;gap:12px}
   .stage{perspective:1200px}
   .card{
     position:relative;width:100%;
@@ -146,7 +176,7 @@
     direction:ltr;text-align:center;max-width:100%;
   }
 
-  /* ---------- answer buttons ---------- */
+  /* ---------- answer buttons (flashcard) ---------- */
   .answers{
     display:flex;gap:10px;
     opacity:0;transform:translateY(8px);pointer-events:none;
@@ -163,6 +193,75 @@
   .btn.know{background:var(--know);color:#fff;box-shadow:0 8px 18px rgba(22,163,74,.22)}
   .btn.review{background:#fff;color:var(--review);border:1.5px solid var(--review-line);box-shadow:0 8px 18px rgba(217,119,6,.10)}
 
+  /* ---------- quiz box (choice / true-false / type) ---------- */
+  .qbox{
+    background:#fff;border:1px solid #eef1f6;border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:22px 18px;
+    display:flex;flex-direction:column;align-items:center;gap:13px;text-align:center;
+  }
+  .qtitle{font-size:.75rem;color:var(--muted);font-weight:600}
+  .qword{
+    font-family:Georgia,"Times New Roman",serif;
+    font-size:clamp(1.85rem,8vw,2.4rem);font-weight:700;letter-spacing:-.5px;
+    line-height:1.2;direction:ltr;word-break:break-word;
+  }
+  .qmeaning{font-size:clamp(1.5rem,7vw,1.95rem);font-weight:700;line-height:1.4}
+  .tfpair{
+    font-size:1.25rem;font-weight:700;line-height:1.5;
+    background:#f8fafc;border:1px solid var(--line);border-radius:14px;
+    padding:12px 16px;width:100%;
+  }
+  .typehint{font-size:.76rem;color:#94a3b8;line-height:1.6}
+
+  .options{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:100%}
+  .opt{
+    font:inherit;font-size:.95rem;font-weight:600;line-height:1.4;
+    padding:14px 8px;min-height:58px;border-radius:14px;
+    border:1.5px solid var(--line);background:#fbfcfe;color:var(--ink);
+    cursor:pointer;transition:transform .12s,border-color .2s,background .2s;
+  }
+  .opt:hover{border-color:#c7d2fe}
+  .opt:active{transform:scale(.98)}
+  .opt.correct{background:#f0fdf4;border-color:#86efac;color:#15803d}
+  .opt.wrong{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
+  .opt:disabled{cursor:default;opacity:.9}
+
+  .tf{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+  .tfbtn{
+    font:inherit;font-size:1.05rem;font-weight:700;padding:16px 10px;
+    border-radius:16px;cursor:pointer;transition:transform .12s,background .2s;
+    border:1.5px solid var(--line);background:#fff;color:var(--ink);
+  }
+  .tfbtn:active{transform:scale(.98)}
+  .tfbtn.yes:hover{border-color:#86efac;color:#15803d}
+  .tfbtn.no:hover{border-color:#fecaca;color:#b91c1c}
+  .tfbtn.correct{background:#f0fdf4;border-color:#86efac;color:#15803d}
+  .tfbtn.wrong{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
+  .tfbtn:disabled{cursor:default}
+
+  .typeinput{
+    font:inherit;font-family:Georgia,"Times New Roman",serif;
+    font-size:1.25rem;text-align:center;direction:ltr;
+    padding:14px 12px;border-radius:14px;border:1.5px solid var(--line);
+    background:#fbfcfe;color:var(--ink);width:100%;
+    transition:border-color .2s,box-shadow .2s,background .2s;
+  }
+  .typeinput:focus{
+    outline:none;border-color:#a5b4fc;background:#fff;
+    box-shadow:0 0 0 3px rgba(79,70,229,.12);
+  }
+  .typeinput.correct{border-color:#86efac;background:#f0fdf4;color:#15803d}
+  .typeinput.wrong{border-color:#fecaca;background:#fef2f2;color:#b91c1c}
+
+  .fb{
+    width:100%;border-radius:14px;padding:11px 14px;
+    font-size:.87rem;line-height:1.7;text-align:center;
+  }
+  .fb.ok{background:#f0fdf4;border:1px solid #bbf7d0;color:#15803d}
+  .fb.no{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c}
+  .fb b{direction:ltr;unicode-bidi:embed;font-family:Georgia,"Times New Roman",serif}
+
+  .fb .fix{margin-top:5px;font-size:.95rem;line-height:1.6}
 
   /* ---------- end screen ---------- */
   .end{
@@ -276,7 +375,7 @@
   <header class="head">
     <div>
       <h1>بطاقات الكلمات الإنجليزية</h1>
-      <p class="sub">إنجليزي ← عربي · مستوى الصف الخامس</p>
+      <p class="sub" id="headSub">إنجليزي ← عربي · ثلاثة مستويات · أربعة تمارين</p>
     </div>
     <div class="head-actions">
       <button id="openManage" class="ghost" type="button" title="أضف كلماتك الخاصة">كلماتي</button>
@@ -287,55 +386,129 @@
   <div class="chips">
     <span class="chip good">تعرفها: <b id="knownCount">0</b></span>
     <span class="chip">كل الكلمات: <b id="totalCount">0</b></span>
+    <span class="chip" id="levelChip">المستوى ١</span>
   </div>
 
-  <!-- ===== study area: progress, card, buttons, end screen ===== -->
-  <div id="studyArea" class="study">
+  <!-- ===== HOME: choose the level, the exercise type and the round size ===== -->
+  <section id="homeScreen" class="setup">
+    <div class="field">
+      <span class="flabel">المستوى</span>
+      <div class="seg" id="levelSeg">
+        <button type="button" data-level="1">المستوى ١</button>
+        <button type="button" data-level="2">المستوى ٢</button>
+        <button type="button" data-level="3">المستوى ٣</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="flabel">نوع التمرين</span>
+      <div class="seg" id="modeSeg">
+        <button type="button" data-mode="mixed">مختلط</button>
+        <button type="button" data-mode="flash">بطاقات</button>
+        <button type="button" data-mode="choice">اختيار</button>
+        <button type="button" data-mode="tf">صح أو خطأ</button>
+        <button type="button" data-mode="type">اكتب الكلمة</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="flabel">عدد البطاقات في الجولة</span>
+      <div class="seg" id="sizeSeg">
+        <button type="button" data-size="10">١٠</button>
+        <button type="button" data-size="20">٢٠</button>
+        <button type="button" data-size="0">الكل</button>
+      </div>
+    </div>
+
+    <button id="startBtn" class="btn wide primary" type="button">ابدأ الجولة</button>
+    <p class="setup-note" id="setupNote"></p>
+  </section>
+
+  <!-- ===== PLAY: progress bar + the four exercise areas ===== -->
+  <section id="playScreen" class="study" hidden>
 
     <div class="progress" id="progressPanel">
       <div class="progress-top">
         <span id="cardNo">البطاقة 0 من 0</span>
-        <span><b id="remaining">0</b> متبقية</span>
+        <span><b id="rightCount">0</b> صح · <b id="wrongCount">0</b> خطأ</span>
+        <button id="homeBtn" class="mini" type="button" title="العودة إلى البداية">تغيير</button>
       </div>
       <div class="track"><span id="bar"></span></div>
     </div>
 
-    <div class="stage">
-      <div id="card" class="card" role="button" tabindex="0" aria-label="اقلب البطاقة لرؤية المعنى">
-        <div class="face front">
-          <span class="badge" id="typeBadge">اسم</span>
-          <div class="word" id="frontWord">—</div>
-          <div class="tap-hint">اضغط على البطاقة لرؤية المعنى</div>
+    <!-- exercise 1: flashcard (English word on the front, tap to flip) -->
+    <div id="flashBlock" class="flashblock">
+      <div class="stage">
+        <div id="card" class="card" role="button" tabindex="0" aria-label="اقلب البطاقة لرؤية المعنى">
+          <div class="face front">
+            <span class="badge" id="typeBadge">اسم</span>
+            <div class="word" id="frontWord">—</div>
+            <div class="tap-hint">اضغط على البطاقة لرؤية المعنى</div>
+          </div>
+          <div class="face back">
+            <div class="back-word" id="backWord">—</div>
+            <div class="meaning" id="backMeaning">—</div>
+            <div class="divider" id="backDivider"></div>
+            <div class="example" id="backExample"></div>
+          </div>
         </div>
-        <div class="face back">
-          <div class="back-word" id="backWord">—</div>
-          <div class="meaning" id="backMeaning">—</div>
-          <div class="divider"></div>
-          <div class="example" id="backExample"></div>
-        </div>
+      </div>
+      <div id="answers" class="answers">
+        <button id="knowBtn" class="btn know" type="button">أعرفها</button>
+        <button id="reviewBtn" class="btn review" type="button">أراجعها</button>
       </div>
     </div>
 
-    <div id="answers" class="answers">
-      <button id="knowBtn" class="btn know" type="button">أعرفها</button>
-      <button id="reviewBtn" class="btn review" type="button">أراجعها</button>
+    <!-- exercise 2: multiple choice (one English word, four Arabic meanings) -->
+    <div id="choiceBlock" class="qbox" hidden>
+      <div class="qtitle">اختر المعنى الصحيح</div>
+      <div class="qword" id="choiceWord">—</div>
+      <div class="options" id="choiceOptions"></div>
     </div>
 
-    <section id="endScreen" class="end" hidden>
-      <div class="end-mark">✓</div>
-      <h2>انتهت الجولة</h2>
-      <div class="score" id="scoreBig">0 / 0</div>
-      <div class="end-track"><span id="endBar"></span></div>
-      <p class="end-msg" id="scoreMsg"></p>
-      <p class="end-note" id="allDoneNote" hidden>أتقنت كل كلمات القائمة. يمكنك مراجعتها كلها أو تصفير التقدم للبدء من جديد.</p>
-      <div class="end-actions">
-        <button id="againReview" class="btn wide review" type="button" hidden>أعد البطاقات التي راجعتها</button>
-        <button id="nextRound" class="btn wide primary" type="button">جولة جديدة</button>
-        <button id="resetEnd" class="btn wide ghostbtn" type="button">تصفير التقدم</button>
+    <!-- exercise 3: true or false (a word paired with a meaning) -->
+    <div id="tfBlock" class="qbox" hidden>
+      <div class="qtitle">هل هذا المعنى صحيح؟</div>
+      <div class="qword" id="tfWord">—</div>
+      <div class="tfpair" id="tfPair">—</div>
+      <div class="tf">
+        <button id="tfYes" class="tfbtn yes" type="button">صح</button>
+        <button id="tfNo" class="tfbtn no" type="button">غلط</button>
       </div>
-    </section>
+    </div>
 
-  </div>
+    <!-- exercise 4: type the word (Arabic meaning, he writes the English word) -->
+    <div id="typeBlock" class="qbox" hidden>
+      <div class="qtitle">اكتب الكلمة الإنجليزية</div>
+      <div class="qmeaning" id="typeMeaning">—</div>
+      <div class="typehint" id="typeHint"></div>
+      <input id="typeInput" class="typeinput" type="text" dir="ltr"
+             autocomplete="off" autocapitalize="off" autocorrect="off"
+             spellcheck="false" placeholder="type here">
+      <button id="checkBtn" class="btn wide primary" type="button">تحقق</button>
+    </div>
+
+    <!-- one feedback line and one "next" button, shared by the three quizzes -->
+    <div id="feedback" class="fb" hidden></div>
+    <button id="nextBtn" class="btn wide primary" type="button" hidden>التالي ←</button>
+
+  </section>
+
+  <!-- ===== END OF ROUND ===== -->
+  <section id="endScreen" class="end" hidden>
+    <div class="end-mark">✓</div>
+    <h2>انتهت الجولة</h2>
+    <div class="score" id="scoreBig">0 / 0</div>
+    <div class="end-track"><span id="endBar"></span></div>
+    <p class="end-msg" id="scoreMsg"></p>
+    <p class="end-note" id="allDoneNote" hidden>أتقنت كل كلمات هذا المستوى. يمكنك مراجعتها كلها أو تصفير التقدم للبدء من جديد.</p>
+    <div class="end-actions">
+      <button id="againReview" class="btn wide review" type="button" hidden>أعد الكلمات التي أخطأت فيها</button>
+      <button id="nextRound" class="btn wide primary" type="button">جولة جديدة</button>
+      <button id="backHome" class="btn wide ghostbtn" type="button">تغيير المستوى أو نوع التمرين</button>
+      <button id="resetEnd" class="btn wide ghostbtn" type="button">تصفير التقدم</button>
+    </div>
+  </section>
 
   <!-- ===== my words screen: add a word, see your words, delete one ===== -->
   <section id="manageScreen" class="manage" hidden>
@@ -344,7 +517,7 @@
       <button id="closeManage" class="ghost" type="button">رجوع</button>
     </div>
 
-    <p class="manage-sub">أضف كلمة جديدة. تُحفظ على هذا الجهاز وتظهر مع بطاقات القائمة.</p>
+    <p class="manage-sub">أضف كلمة جديدة. تُحفظ على هذا الجهاز، وتظهر في كل المستويات وفي التمارين الأربعة.</p>
 
     <form id="addForm" class="addform" autocomplete="off" novalidate>
       <label for="enInput">الكلمة بالإنجليزية</label>
@@ -375,63 +548,141 @@
 
   <p class="foot">يُحفظ تقدمك وكلماتك تلقائيًا على هذا الجهاز.</p>
 </div>
-
 <script>
 /* ============================================================
-   WORD LIST  ←  edit this list to change the starter flashcards.
+   THE WORD LIST  ←  edit this list to change the starter words.
 
-   To ADD a word: copy one line between the [ ] brackets and
-   change the four values:
-       en   : the English word
-       ar   : the Arabic meaning
-       ex   : one short English example sentence
-       type : noun / verb / adjective / adverb  (a small label)
+   There are three levels (1, 2 and 3), about 20 words each.
+   Every word has four values:
+       en    : the English word
+       ar    : the Arabic meaning
+       ex    : one short English example sentence
+       type  : noun / verb / adjective / adverb / conjunction
+       level : 1, 2 or 3
 
+   To ADD a word: copy one line between the [ ] brackets, put it
+   inside the right level, and change the values.
    To CHANGE a word: edit the text between the "quotes".
    To DELETE a word: remove its whole line, including the comma.
 
    Keep the quotes " " and the commas , exactly where they are,
    and do not delete the [ ] or the ]; at the end.
 
-   (You can also add words from inside the app: the "كلماتي" button.)
+   The English word is also the word's ID in the saved progress,
+   so if you rename a word, that word starts again from zero.
+
+   (He can also add his own words from inside the app: "كلماتي".)
    ============================================================ */
 const STARTER_WORDS = [
-  { en: "brave",      ar: "شجاع",    ex: "The brave boy helped his little sister.",     type: "adjective" },
-  { en: "careful",    ar: "حَذِر",   ex: "Be careful when you cross the street.",       type: "adjective" },
-  { en: "borrow",     ar: "يستعير",  ex: "Can I borrow your pencil, please?",           type: "verb" },
-  { en: "arrive",     ar: "يصل",     ex: "We arrive at school at eight o'clock.",      type: "verb" },
-  { en: "choose",     ar: "يختار",   ex: "Please choose a book from the shelf.",        type: "verb" },
-  { en: "delicious",  ar: "لذيذ",    ex: "The cake my mother made is delicious.",       type: "adjective" },
-  { en: "promise",    ar: "يَعِد",   ex: "I promise to finish my homework.",            type: "verb" },
-  { en: "quiet",      ar: "هادئ",    ex: "Please be quiet in the library.",             type: "adjective" },
-  { en: "remember",   ar: "يتذكر",   ex: "I remember my friend's birthday.",            type: "verb" },
-  { en: "heavy",      ar: "ثقيل",    ex: "This box is too heavy to carry.",             type: "adjective" },
-  { en: "honest",     ar: "صادق",    ex: "An honest person always tells the truth.",    type: "adjective" },
-  { en: "invite",     ar: "يدعو",    ex: "I will invite my friends to my party.",       type: "verb" },
-  { en: "neighbour",  ar: "جار",     ex: "Our neighbour has a small garden.",           type: "noun" },
-  { en: "repeat",     ar: "يكرر",    ex: "Please repeat the sentence after me.",        type: "verb" },
-  { en: "share",      ar: "يشارك",   ex: "We share our toys with our friends.",         type: "verb" },
-  { en: "tidy",       ar: "مرتب",    ex: "Her room is always clean and tidy.",          type: "adjective" },
-  { en: "weather",    ar: "الطقس",   ex: "The weather is hot in summer.",               type: "noun" },
-  { en: "early",      ar: "مبكرًا",  ex: "I wake up early on school days.",             type: "adverb" },
-  { en: "library",    ar: "مكتبة",   ex: "We borrow books from the library.",           type: "noun" },
-  { en: "understand", ar: "يفهم",    ex: "Now I understand the lesson.",                type: "verb" }
+
+  /* ---------- LEVEL 1: the twenty original words ---------- */
+  { en: "brave",      ar: "شجاع",    ex: "The brave boy helped his little sister.",     type: "adjective", level: 1 },
+  { en: "careful",    ar: "حَذِر",   ex: "Be careful when you cross the street.",       type: "adjective", level: 1 },
+  { en: "borrow",     ar: "يستعير",  ex: "Can I borrow your pencil, please?",           type: "verb",      level: 1 },
+  { en: "arrive",     ar: "يصل",     ex: "We arrive at school at eight o'clock.",      type: "verb",      level: 1 },
+  { en: "choose",     ar: "يختار",   ex: "Please choose a book from the shelf.",        type: "verb",      level: 1 },
+  { en: "delicious",  ar: "لذيذ",    ex: "The cake my mother made is delicious.",       type: "adjective", level: 1 },
+  { en: "promise",    ar: "يَعِد",   ex: "I promise to finish my homework.",            type: "verb",      level: 1 },
+  { en: "quiet",      ar: "هادئ",    ex: "Please be quiet in the library.",             type: "adjective", level: 1 },
+  { en: "remember",   ar: "يتذكر",   ex: "I remember my friend's birthday.",            type: "verb",      level: 1 },
+  { en: "heavy",      ar: "ثقيل",    ex: "This box is too heavy to carry.",             type: "adjective", level: 1 },
+  { en: "honest",     ar: "صادق",    ex: "An honest person always tells the truth.",    type: "adjective", level: 1 },
+  { en: "invite",     ar: "يدعو",    ex: "I will invite my friends to my party.",       type: "verb",      level: 1 },
+  { en: "neighbour",  ar: "جار",     ex: "Our neighbour has a small garden.",           type: "noun",      level: 1 },
+  { en: "repeat",     ar: "يكرر",    ex: "Please repeat the sentence after me.",        type: "verb",      level: 1 },
+  { en: "share",      ar: "يشارك",   ex: "We share our toys with our friends.",         type: "verb",      level: 1 },
+  { en: "tidy",       ar: "مرتب",    ex: "Her room is always clean and tidy.",          type: "adjective", level: 1 },
+  { en: "weather",    ar: "الطقس",   ex: "The weather is hot in summer.",               type: "noun",      level: 1 },
+  { en: "early",      ar: "مبكرًا",  ex: "I wake up early on school days.",             type: "adverb",    level: 1 },
+  { en: "library",    ar: "مكتبة",   ex: "We borrow books from the library.",           type: "noun",      level: 1 },
+  { en: "understand", ar: "يفهم",    ex: "Now I understand the lesson.",                type: "verb",      level: 1 },
+
+  /* ---------- LEVEL 2: a little harder ---------- */
+  { en: "appear",     ar: "يظهر",        ex: "The sun appeared after the rain.",         type: "verb",      level: 2 },
+  { en: "collect",    ar: "يجمع",        ex: "He collects stamps from many countries.",  type: "verb",      level: 2 },
+  { en: "decide",     ar: "يقرر",        ex: "We must decide where to go today.",        type: "verb",      level: 2 },
+  { en: "difficult",  ar: "صعب",         ex: "The last question was difficult.",         type: "adjective", level: 2 },
+  { en: "explain",    ar: "يشرح",        ex: "Can you explain this rule to me?",         type: "verb",      level: 2 },
+  { en: "famous",     ar: "مشهور",       ex: "Cairo is famous for its old buildings.",   type: "adjective", level: 2 },
+  { en: "finally",    ar: "أخيرًا",      ex: "Finally, the bus arrived.",                type: "adverb",    level: 2 },
+  { en: "healthy",    ar: "صحي",         ex: "Fruit is a healthy snack.",                type: "adjective", level: 2 },
+  { en: "improve",    ar: "يحسّن",       ex: "I want to improve my English.",            type: "verb",      level: 2 },
+  { en: "journey",    ar: "رحلة",        ex: "The journey to Alexandria took three hours.", type: "noun",   level: 2 },
+  { en: "medicine",   ar: "دواء",        ex: "Take this medicine after dinner.",         type: "noun",      level: 2 },
+  { en: "nervous",    ar: "متوتر",       ex: "She felt nervous before the test.",        type: "adjective", level: 2 },
+  { en: "polite",     ar: "مؤدب",        ex: "He is always polite to his teachers.",     type: "adjective", level: 2 },
+  { en: "practise",   ar: "يتدرّب",      ex: "I practise English every evening.",        type: "verb",      level: 2 },
+  { en: "prepare",    ar: "يجهّز",       ex: "She prepared dinner for the family.",      type: "verb",      level: 2 },
+  { en: "probably",   ar: "على الأرجح",  ex: "He will probably come late.",              type: "adverb",    level: 2 },
+  { en: "safe",       ar: "آمن",         ex: "This street is safe at night.",            type: "adjective", level: 2 },
+  { en: "silent",     ar: "صامت",        ex: "The class was silent during the exam.",    type: "adjective", level: 2 },
+  { en: "strange",    ar: "غريب",        ex: "I heard a strange noise outside.",         type: "adjective", level: 2 },
+  { en: "travel",     ar: "يسافر",       ex: "They travel to the sea every summer.",     type: "verb",      level: 2 },
+
+  /* ---------- LEVEL 3: the hardest words ---------- */
+  { en: "achieve",     ar: "يحقق",              ex: "She worked hard to achieve her goal.",      type: "verb",        level: 3 },
+  { en: "ancient",     ar: "قديم جدًا",         ex: "We visited the ancient temple.",            type: "adjective",   level: 3 },
+  { en: "although",    ar: "على الرغم من أن",   ex: "Although it was raining, we went out.",     type: "conjunction", level: 3 },
+  { en: "avoid",       ar: "يتجنب",             ex: "Try to avoid eating too much sugar.",       type: "verb",        level: 3 },
+  { en: "brilliant",   ar: "رائع",              ex: "That was a brilliant idea.",                type: "adjective",   level: 3 },
+  { en: "compare",     ar: "يقارن",             ex: "Compare the two pictures carefully.",       type: "verb",        level: 3 },
+  { en: "courage",     ar: "شجاعة",             ex: "It takes courage to speak in front of everyone.", type: "noun",  level: 3 },
+  { en: "depend",      ar: "يعتمد",             ex: "Our plan depends on the weather.",          type: "verb",        level: 3 },
+  { en: "discover",    ar: "يكتشف",             ex: "Scientists discover new things every year.", type: "verb",       level: 3 },
+  { en: "environment", ar: "البيئة",            ex: "We must protect the environment.",          type: "noun",        level: 3 },
+  { en: "expect",      ar: "يتوقع",             ex: "I expect a good result this term.",         type: "verb",        level: 3 },
+  { en: "imagine",     ar: "يتخيل",             ex: "Imagine you are on the moon.",              type: "verb",        level: 3 },
+  { en: "knowledge",   ar: "المعرفة",           ex: "Reading gives you knowledge.",              type: "noun",        level: 3 },
+  { en: "perhaps",     ar: "ربما",              ex: "Perhaps we will meet tomorrow.",            type: "adverb",      level: 3 },
+  { en: "prevent",     ar: "يمنع",              ex: "Good sleep helps prevent illness.",         type: "verb",        level: 3 },
+  { en: "realize",     ar: "يدرك",              ex: "I realized my mistake after the lesson.",   type: "verb",        level: 3 },
+  { en: "reduce",      ar: "يقلل",              ex: "We should reduce the plastic we use.",      type: "verb",        level: 3 },
+  { en: "respect",     ar: "يحترم",             ex: "We respect our teachers.",                  type: "verb",        level: 3 },
+  { en: "suddenly",    ar: "فجأة",              ex: "Suddenly, the lights went out.",            type: "adverb",      level: 3 },
+  { en: "suggest",     ar: "يقترح",             ex: "I suggest we start early.",                 type: "verb",        level: 3 }
 ];
 
 /* ---------- settings ---------- */
-const KNOWN_KEY    = "vocab-cards-known-v1";     // the saved progress (same key as before)
+/* The two old storage names are kept exactly the same, so the progress
+   and the words he already saved in v2 are still there. */
+const KNOWN_KEY    = "vocab-cards-known-v1";     // the saved progress
 const MY_WORDS_KEY = "vocab-cards-my-words-v1";  // the words he adds himself
-const TYPE_LABEL   = { noun: "اسم", verb: "فعل", adjective: "صفة", adverb: "ظرف" };
+const SETTINGS_KEY = "vocab-cards-settings-v1";  // level, exercise type, round size (new)
+
+const TYPE_LABEL = {
+  noun: "اسم",
+  verb: "فعل",
+  adjective: "صفة",
+  adverb: "ظرف",
+  conjunction: "أداة ربط"
+};
+
+const LEVEL_NAMES = { 1: "المستوى ١", 2: "المستوى ٢", 3: "المستوى ٣" };
+
+/* The four exercise types. "mixed" is not a real exercise: it means
+   "use all four in turn". */
+const EXERCISES = ["flash", "choice", "tf", "type"];
+const EXERCISE_NAMES = {
+  mixed: "مختلط",
+  flash: "بطاقات",
+  choice: "اختيار من متعدد",
+  tf: "صح أو خطأ",
+  type: "اكتب الكلمة"
+};
 
 /* ---------- state ---------- */
 let myWords = loadMyWords();  // the words he added himself
-let deck = [];                // starter words + his words (filled by refreshDeck)
-let known = loadKnown();      // keys of the words he already knows
-let round = [];               // the cards of the current round
+let deck = [];                // the words of the chosen level + his own words
+let known = loadKnown();      // IDs of the words he already knows
+let settings = loadSettings();// level, exercise type, round size
+let round = [];               // the cards of the current round: { w, type }
 let index = 0;                // which card we are on
-let flipped = false;          // is the current card showing its back?
-let knownThisRound = 0;       // score of the current round
-let review = [];              // cards marked "أراجعها" in this round
+let right = 0;                // right answers in this round
+let wrong = 0;                // wrong answers in this round
+let review = [];              // the words he got wrong in this round
+let flipped = false;          // is the flashcard showing its back?
+let answered = false;         // has he answered the current quiz card?
+let autoTimer = null;         // the small timer that moves on by itself
 let installEvent = null;      // the browser's "install this app" event
 
 /* ---------- storage: progress ---------- */
@@ -482,19 +733,43 @@ function saveMyWords() {
   } catch (err) { /* same as above: the app keeps working */ }
 }
 
+/* ---------- storage: his choices on the home screen ---------- */
+function loadSettings() {
+  const fallback = { level: 1, mode: "mixed", size: 10 };
+  try {
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    if (!raw) return fallback;
+    const s = JSON.parse(raw) || {};
+    const level = (s.level === 2 || s.level === 3) ? s.level : 1;
+    const mode = EXERCISE_NAMES[s.mode] ? s.mode : "mixed";
+    const size = (s.size === 20 || s.size === 0) ? s.size : 10;
+    return { level: level, mode: mode, size: size };
+  } catch (err) {
+    return fallback;
+  }
+}
+function saveSettings() {
+  try {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  } catch (err) { /* not important: only his choices are lost */ }
+}
+
 /* A short unique id for a word he adds.
-   The starter words use the English word itself as their key, so old
+   The starter words use the English word itself as their ID, so old
    saved progress keeps working. His own words use an id instead, so a
    word like "book" he adds twice never collides with anything. */
 function makeKey() {
   return "my-" + Date.now().toString(36) + "-" + Math.floor(Math.random() * 1000);
 }
 
-/* ---------- the deck = starter words + his words ---------- */
+/* ---------- the deck = the words of this level + his own words ---------- */
 function refreshDeck() {
-  const starter = STARTER_WORDS.map(function (w) {
-    return { key: w.en, en: w.en, ar: w.ar, ex: w.ex, type: w.type, mine: false };
-  });
+  const starter = STARTER_WORDS
+    .filter(function (w) { return w.level === settings.level; })
+    .map(function (w) {
+      return { key: w.en, en: w.en, ar: w.ar, ex: w.ex, type: w.type, mine: false };
+    });
+  /* His own words are added to every level, so they show up at once. */
   deck = starter.concat(myWords);
 }
 
@@ -510,34 +785,149 @@ function shuffle(list) {
 function unknownWords() {
   return deck.filter(function (w) { return !known.has(w.key); });
 }
-
-/* ---------- round flow ---------- */
-function startRound(cards) {
-  round = shuffle(cards.slice());
-  index = 0;
-  flipped = false;
-  knownThisRound = 0;
-  review = [];
-  el("endScreen").hidden = true;
-  el("card").hidden = false;
-  el("progressPanel").hidden = false;
-  el("answers").hidden = false;
-  el("answers").classList.remove("visible");
-  el("card").classList.remove("flipped");
-  renderCard();
+/* "  Ice   Cream " and "ice cream" are the same answer. */
+function normalize(text) {
+  return String(text).trim().toLowerCase().replace(/\s+/g, " ");
 }
 
-function renderCard() {
+/* ============================================================
+   BUILDING A ROUND
+   A round is a list of cards: { w: the word, type: the exercise }.
+   In "mixed" mode the four exercises take turns; in any other mode
+   every card is that one exercise.
+   ============================================================ */
+function typePlan(count, mode) {
+  const plan = [];
+  for (let i = 0; i < count; i++) {
+    plan.push(mode === "mixed" ? EXERCISES[i % EXERCISES.length] : mode);
+  }
+  return plan;
+}
+
+/* Choose the words of a new round.
+   Words he does not know yet come first, so practice moves forward;
+   words he knows are only added to fill the round. */
+function buildWords() {
+  const notYet = shuffle(deck.filter(function (w) { return !known.has(w.key); }));
+  const done   = shuffle(deck.filter(function (w) { return  known.has(w.key); }));
+  const ordered = notYet.concat(done);
+  if (settings.size === 0) return ordered;          // "الكل"
+  return ordered.slice(0, settings.size);
+}
+
+function startRound(words) {
+  clearTimeout(autoTimer);
+  const plan = typePlan(words.length, settings.mode);
+  round = words.map(function (w, i) { return { w: w, type: plan[i] }; });
+
+  index = 0;
+  right = 0;
+  wrong = 0;
+  review = [];
+  flipped = false;
+  answered = false;
+
+  el("homeScreen").hidden = true;
+  el("endScreen").hidden = true;
+  el("manageScreen").hidden = true;
+  el("playScreen").hidden = false;
+
+  renderStep();
+}
+
+/* Draw the current card. This is the one place that decides which of
+   the four exercise areas is on screen. */
+function renderStep() {
+  clearTimeout(autoTimer);
+  answered = false;
+  el("feedback").hidden = true;
+  el("nextBtn").hidden = true;
+
   if (index >= round.length) { showEnd(); return; }
 
-  const w = round[index];
-  flipped = false;
+  const item = round[index];
+  const w = item.w;
 
+  el("flashBlock").hidden  = item.type !== "flash";
+  el("choiceBlock").hidden = item.type !== "choice";
+  el("tfBlock").hidden     = item.type !== "tf";
+  el("typeBlock").hidden   = item.type !== "type";
+
+  el("cardNo").textContent = "البطاقة " + (index + 1) + " من " + round.length;
+  el("rightCount").textContent = String(right);
+  el("wrongCount").textContent = String(wrong);
+  el("bar").style.width = (index / round.length * 100) + "%";
+  el("levelChip").textContent = LEVEL_NAMES[settings.level];
+
+  if (item.type === "flash")       renderFlash(w);
+  else if (item.type === "choice") renderChoice(w);
+  else if (item.type === "tf")     renderTF(w);
+  else                             renderType(w);
+}
+
+function goNext() {
+  clearTimeout(autoTimer);
+  index++;
+  renderStep();
+}
+
+/* Correct answers move on by themselves after a moment;
+   wrong answers wait, so he can read the correction. */
+function scheduleNext(ms) {
+  clearTimeout(autoTimer);
+  autoTimer = setTimeout(function () { goNext(); }, ms);
+}
+
+/* One feedback line, used by the three quizzes. */
+function showFeedback(ok, text, correction) {
+  const box = el("feedback");
+  box.textContent = "";
+  box.className = "fb " + (ok ? "ok" : "no");
+  box.appendChild(document.createTextNode(text));
+
+  if (correction) {
+    const line = document.createElement("div");
+    line.className = "fix";
+    const english = document.createElement("b");
+    english.dir = "ltr";
+    english.textContent = correction.en;
+    line.appendChild(english);
+    line.appendChild(document.createTextNode(" = " + correction.ar));
+    box.appendChild(line);
+  }
+  box.hidden = false;
+}
+
+function markRight(w) {
+  right++;
+  known.add(w.key);      // a right answer means he knows the word
+  saveKnown();
+  el("rightCount").textContent = String(right);
+  showFeedback(true, "إجابة صحيحة ✓");
+  scheduleNext(950);
+}
+
+function markWrong(w, correction) {
+  wrong++;
+  review.push(w);
+  el("wrongCount").textContent = String(wrong);
+  showFeedback(false, "إجابة خاطئة ✗ — الصحيح:", correction || { en: w.en, ar: w.ar });
+  el("nextBtn").hidden = false;
+}
+
+/* ============================================================
+   EXERCISE 1: FLASHCARD
+   English word on the front, tap to see the Arabic meaning.
+   ============================================================ */
+function renderFlash(w) {
+  flipped = false;
   el("card").classList.remove("flipped");
   el("frontWord").textContent = w.en;
   el("backWord").textContent = w.en;
   el("backMeaning").textContent = w.ar;
-  el("backExample").textContent = w.ex;
+  el("backExample").textContent = w.ex || "";
+  el("backExample").hidden = !w.ex;
+  el("backDivider").hidden = !w.ex;
 
   /* Starter words have a type label (noun / verb ...).
      His own words do not, so they get a small "كلمتي" label instead. */
@@ -550,12 +940,7 @@ function renderCard() {
     el("typeBadge").hidden = !label;
   }
 
-  el("cardNo").textContent = "البطاقة " + (index + 1) + " من " + round.length;
-  el("remaining").textContent = String(round.length - index);
-  el("bar").style.width = (index / round.length * 100) + "%";
-
   el("answers").classList.remove("visible");
-  updateKnownCounter();
 }
 
 function flipCard() {
@@ -565,41 +950,192 @@ function flipCard() {
   el("answers").classList.add("visible");
 }
 
-function answer(isKnown) {
+function answerFlash(isKnown) {
   if (!flipped) return;
-  const w = round[index];
-
+  const w = round[index].w;
   if (isKnown) {
+    right++;
     known.add(w.key);
-    knownThisRound++;
     saveKnown();
   } else {
+    wrong++;
     review.push(w);
   }
-
-  index++;
-  renderCard();
+  goNext();
 }
 
+/* ============================================================
+   EXERCISE 2: MULTIPLE CHOICE
+   The English word, and four Arabic meanings from the same deck.
+   ============================================================ */
+/* Take up to "count" other words from the deck, to use as wrong answers. */
+function pickDistractors(w, count) {
+  const pool = shuffle(deck.filter(function (x) {
+    return x.key !== w.key && x.ar !== w.ar;
+  }));
+  return pool.slice(0, count);
+}
+
+function renderChoice(w) {
+  el("choiceWord").textContent = w.en;
+
+  const box = el("choiceOptions");
+  box.textContent = "";
+
+  const options = [{ text: w.ar, ok: true }].concat(
+    pickDistractors(w, 3).map(function (x) { return { text: x.ar, ok: false }; })
+  );
+  shuffle(options);
+
+  options.forEach(function (option) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "opt";
+    button.textContent = option.text;
+    button.addEventListener("click", function () { answerChoice(option, button); });
+    box.appendChild(button);
+  });
+}
+
+function answerChoice(option, button) {
+  if (answered) return;
+  answered = true;
+
+  const w = round[index].w;
+  const all = el("choiceOptions").querySelectorAll("button");
+  for (let i = 0; i < all.length; i++) all[i].disabled = true;
+
+  if (option.ok) {
+    button.classList.add("correct");
+    markRight(w);
+    return;
+  }
+
+  button.classList.add("wrong");
+  /* Also show where the right meaning was. */
+  for (let i = 0; i < all.length; i++) {
+    if (all[i].textContent === w.ar) all[i].classList.add("correct");
+  }
+  markWrong(w, { en: w.en, ar: w.ar });
+}
+
+/* ============================================================
+   EXERCISE 3: TRUE OR FALSE
+   An English word with an Arabic meaning. Sometimes the meaning is
+   taken from another word, so he has to say صح or غلط.
+   ============================================================ */
+function renderTF(w) {
+  el("tfWord").textContent = w.en;
+
+  const others = pickDistractors(w, 1);
+  const meaningIsWrong = others.length > 0 && Math.random() < 0.5;
+  const shownMeaning = meaningIsWrong ? others[0].ar : w.ar;
+
+  el("tfPair").textContent = shownMeaning;
+
+  const yes = el("tfYes");
+  const no = el("tfNo");
+  yes.disabled = false;
+  no.disabled = false;
+  yes.classList.remove("correct", "wrong");
+  no.classList.remove("correct", "wrong");
+
+  yes.onclick = function () { answerTF(true, meaningIsWrong); };
+  no.onclick  = function () { answerTF(false, meaningIsWrong); };
+}
+
+function answerTF(saidTrue, meaningIsWrong) {
+  if (answered) return;
+  answered = true;
+
+  const w = round[index].w;
+  const yes = el("tfYes");
+  const no = el("tfNo");
+  yes.disabled = true;
+  no.disabled = true;
+
+  /* "صح" is right when the meaning was true, "غلط" is right when it was wrong. */
+  const isRight = (saidTrue && !meaningIsWrong) || (!saidTrue && meaningIsWrong);
+  const clicked = saidTrue ? yes : no;
+  clicked.classList.add(isRight ? "correct" : "wrong");
+
+  if (isRight) {
+    markRight(w);
+  } else {
+    (saidTrue ? no : yes).classList.add("correct");
+    markWrong(w, { en: w.en, ar: w.ar });
+  }
+}
+
+/* ============================================================
+   EXERCISE 4: TYPE THE WORD
+   The Arabic meaning is shown, he types the English word.
+   Small differences are accepted: capital letters and extra spaces.
+   ============================================================ */
+function renderType(w) {
+  el("typeMeaning").textContent = w.ar;
+
+  const input = el("typeInput");
+  input.value = "";
+  input.disabled = false;
+  input.classList.remove("correct", "wrong");
+  el("checkBtn").hidden = false;
+  el("checkBtn").disabled = false;
+
+  /* The hint: the first letter and how many letters the word has. */
+  const hint = el("typeHint");
+  hint.textContent = "";
+  hint.appendChild(document.createTextNode("يبدأ بحرف "));
+  const letter = document.createElement("b");
+  letter.dir = "ltr";
+  letter.textContent = w.en.charAt(0);
+  hint.appendChild(letter);
+  hint.appendChild(document.createTextNode(" · طوله " + w.en.replace(/\s/g, "").length + " حروف"));
+
+  try { input.focus(); } catch (err) { /* some browsers say no, that is fine */ }
+}
+
+function checkType() {
+  if (answered) return;
+
+  const w = round[index].w;
+  const input = el("typeInput");
+  if (!normalize(input.value)) { input.focus(); return; }
+
+  answered = true;
+  input.disabled = true;
+  el("checkBtn").hidden = true;
+
+  if (normalize(input.value) === normalize(w.en)) {
+    input.classList.add("correct");
+    markRight(w);
+  } else {
+    input.classList.add("wrong");
+    markWrong(w, { en: w.en, ar: w.ar });   // shows the correct spelling
+  }
+}
+
+/* ============================================================
+   END OF ROUND
+   ============================================================ */
 function showEnd() {
-  el("card").hidden = true;
-  el("answers").hidden = true;
-  el("answers").classList.remove("visible");
-  el("progressPanel").hidden = true;
+  clearTimeout(autoTimer);
+  el("playScreen").hidden = true;
+  el("homeScreen").hidden = true;
+  el("manageScreen").hidden = true;
   el("endScreen").hidden = false;
 
   const total = round.length;
-  const score = knownThisRound;
-  const pct = total ? Math.round(score / total * 100) : 0;
+  const pct = total ? Math.round(right / total * 100) : 0;
 
-  el("scoreBig").textContent = score + " / " + total;
+  el("scoreBig").textContent = right + " / " + total;
   el("endBar").style.width = pct + "%";
 
   let msg;
-  if (pct === 100) msg = "ممتاز! عرفت كل بطاقات هذه الجولة.";
-  else if (pct >= 70) msg = "جيد جدًا، عرفت " + score + " من " + total + ". راجع البطاقات القليلة الباقية.";
-  else if (pct >= 40) msg = "بداية جيدة، عرفت " + score + " من " + total + ". كرر البطاقات التي راجعتها.";
-  else msg = "لا بأس، راجع البطاقات ثم حاول مرة أخرى. عرفت " + score + " من " + total + ".";
+  if (pct === 100) msg = "ممتاز! أجبت عن كل بطاقات الجولة بشكل صحيح.";
+  else if (pct >= 70) msg = "جيد جدًا، أجبت صح عن " + right + " من " + total + ". راجع الكلمات القليلة الباقية.";
+  else if (pct >= 40) msg = "بداية جيدة، أجبت صح عن " + right + " من " + total + ". كرر الكلمات التي أخطأت فيها.";
+  else msg = "لا بأس، راجع الكلمات ثم حاول مرة أخرى. أجبت صح عن " + right + " من " + total + ".";
   el("scoreMsg").textContent = msg;
 
   const left = unknownWords().length;
@@ -608,32 +1144,54 @@ function showEnd() {
   const again = el("againReview");
   if (review.length > 0) {
     again.hidden = false;
-    again.textContent = "أعد البطاقات التي راجعتها (" + review.length + ")";
+    again.textContent = "أعد الكلمات التي أخطأت فيها (" + review.length + ")";
   } else {
     again.hidden = true;
   }
 
   el("nextRound").textContent = left
-    ? "جولة جديدة بالكلمات المتبقية (" + left + ")"
-    : "جولة بكل الكلمات (" + deck.length + ")";
+    ? "جولة جديدة بالكلمات المتبقية (" + Math.min(left, settings.size === 0 ? left : settings.size) + ")"
+    : "جولة بكل كلمات المستوى (" + deck.length + ")";
 
   updateKnownCounter();
 }
 
-function showAllDone() {
-  el("card").hidden = true;
-  el("answers").hidden = true;
-  el("answers").classList.remove("visible");
-  el("progressPanel").hidden = true;
-  el("endScreen").hidden = false;
-
-  el("scoreBig").textContent = deck.length + " / " + deck.length;
-  el("endBar").style.width = "100%";
-  el("scoreMsg").textContent = "أنت تعرف كل كلمات القائمة. أحسنت!";
-  el("allDoneNote").hidden = false;
-  el("againReview").hidden = true;
-  el("nextRound").textContent = "جولة بكل الكلمات (" + deck.length + ")";
+/* ============================================================
+   HOME SCREEN: level, exercise type, round size
+   ============================================================ */
+function showHome() {
+  clearTimeout(autoTimer);
+  el("playScreen").hidden = true;
+  el("endScreen").hidden = true;
+  el("manageScreen").hidden = true;
+  el("homeScreen").hidden = false;
+  refreshDeck();
+  syncHome();
   updateKnownCounter();
+}
+
+/* Paint the chosen buttons and the small note under them. */
+function syncHome() {
+  const levels = el("levelSeg").querySelectorAll("button");
+  for (let i = 0; i < levels.length; i++) {
+    levels[i].classList.toggle("on", Number(levels[i].getAttribute("data-level")) === settings.level);
+  }
+
+  const modes = el("modeSeg").querySelectorAll("button");
+  for (let i = 0; i < modes.length; i++) {
+    modes[i].classList.toggle("on", modes[i].getAttribute("data-mode") === settings.mode);
+  }
+
+  const sizes = el("sizeSeg").querySelectorAll("button");
+  for (let i = 0; i < sizes.length; i++) {
+    sizes[i].classList.toggle("on", Number(sizes[i].getAttribute("data-size")) === settings.size);
+  }
+
+  const knownHere = deck.filter(function (w) { return known.has(w.key); }).length;
+  let note = LEVEL_NAMES[settings.level] + ": " + deck.length + " كلمة، تعرف " + knownHere + " منها.";
+  if (myWords.length) note += " كلماتك (" + myWords.length + ") تظهر في كل المستويات.";
+  if (settings.mode === "mixed") note += " الجولة المختلطة تبدّل بين التمارين الأربعة.";
+  el("setupNote").textContent = note;
 }
 
 function updateKnownCounter() {
@@ -641,31 +1199,58 @@ function updateKnownCounter() {
   deck.forEach(function (w) { if (known.has(w.key)) count++; });
   el("knownCount").textContent = String(count);
   el("totalCount").textContent = String(deck.length);
+  el("levelChip").textContent = LEVEL_NAMES[settings.level];
+}
+
+function startNewRound() {
+  refreshDeck();
+  const words = buildWords();
+  if (!words.length) { showHome(); return; }
+  startRound(words);
 }
 
 function resetProgress() {
   if (!window.confirm("سيتم حذف كل الكلمات المحفوظة كـ«أعرفها». هل تريد المتابعة؟")) return;
   known = new Set();
   saveKnown();
-  startRound(deck);
+  refreshDeck();
+  updateKnownCounter();
+  showHome();
 }
 
 /* ============================================================
    MY WORDS: the "كلماتي" screen
    ============================================================ */
+let manageReturn = "home";     // which screen to go back to
+let roundChanged = false;      // did adding/deleting a word change the round?
+
 function openManage() {
-  el("studyArea").hidden = true;
+  if (!el("playScreen").hidden) manageReturn = "play";
+  else if (!el("endScreen").hidden) manageReturn = "end";
+  else manageReturn = "home";
+
+  el("playScreen").hidden = true;
+  el("endScreen").hidden = true;
+  el("homeScreen").hidden = true;
   el("manageScreen").hidden = false;
+
   showFormMsg("", false);
   renderMyWords();
 }
 
 function closeManage() {
   el("manageScreen").hidden = true;
-  el("studyArea").hidden = false;
-  /* If a word was deleted, the current round may be shorter now. */
-  if (round.length && index >= round.length) showEnd();
-  else if (round.length) renderCard();
+
+  if (manageReturn === "play" && round.length) {
+    el("playScreen").hidden = false;
+    if (index >= round.length) showEnd();
+    else if (roundChanged) renderStep();
+  } else if (manageReturn === "end") {
+    el("endScreen").hidden = false;
+  } else {
+    showHome();
+  }
+  roundChanged = false;
 }
 
 function showFormMsg(text, isBad) {
@@ -760,32 +1345,73 @@ function deleteWord(key) {
   /* Take it out of the round being played, if it is there. */
   let pos = -1;
   for (let i = 0; i < round.length; i++) {
-    if (round[i].key === key) { pos = i; break; }
+    if (round[i].w.key === key) { pos = i; break; }
   }
   if (pos !== -1) {
     round.splice(pos, 1);
     if (pos < index) index--;   // the card we are on moved one place
+    roundChanged = true;
   }
 
   showFormMsg("تم حذف الكلمة.", false);
 }
 
-/* ---------- wire up ---------- */
+/* ============================================================
+   WIRE UP THE BUTTONS
+   ============================================================ */
 el("card").addEventListener("click", flipCard);
 el("card").addEventListener("keydown", function (e) {
   if (e.key === " " || e.key === "Enter") { e.preventDefault(); flipCard(); }
 });
-el("knowBtn").addEventListener("click", function () { answer(true); });
-el("reviewBtn").addEventListener("click", function () { answer(false); });
+el("knowBtn").addEventListener("click", function () { answerFlash(true); });
+el("reviewBtn").addEventListener("click", function () { answerFlash(false); });
+el("nextBtn").addEventListener("click", goNext);
+el("checkBtn").addEventListener("click", checkType);
+el("typeInput").addEventListener("keydown", function (e) {
+  if (e.key === "Enter") { e.preventDefault(); checkType(); }
+});
+
 el("resetTop").addEventListener("click", resetProgress);
 el("resetEnd").addEventListener("click", resetProgress);
+el("homeBtn").addEventListener("click", showHome);
+el("backHome").addEventListener("click", showHome);
+el("startBtn").addEventListener("click", startNewRound);
 
 el("againReview").addEventListener("click", function () {
-  if (review.length) startRound(review);
+  if (!review.length) return;
+  /* The same word may have been wrong twice; keep it once. */
+  const unique = [];
+  review.forEach(function (w) {
+    const seen = unique.some(function (x) { return x.key === w.key; });
+    if (!seen) unique.push(w);
+  });
+  startRound(unique);
 });
-el("nextRound").addEventListener("click", function () {
-  const left = unknownWords();
-  startRound(left.length ? left : deck);
+el("nextRound").addEventListener("click", startNewRound);
+
+/* The three groups of choices on the home screen. */
+el("levelSeg").addEventListener("click", function (event) {
+  const button = event.target.closest("button");
+  if (!button) return;
+  settings.level = Number(button.getAttribute("data-level"));
+  saveSettings();
+  refreshDeck();
+  syncHome();
+  updateKnownCounter();
+});
+el("modeSeg").addEventListener("click", function (event) {
+  const button = event.target.closest("button");
+  if (!button) return;
+  settings.mode = button.getAttribute("data-mode");
+  saveSettings();
+  syncHome();
+});
+el("sizeSeg").addEventListener("click", function (event) {
+  const button = event.target.closest("button");
+  if (!button) return;
+  settings.size = Number(button.getAttribute("data-size"));
+  saveSettings();
+  syncHome();
 });
 
 el("openManage").addEventListener("click", openManage);
@@ -851,15 +1477,7 @@ if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
 (function boot() {
   refreshDeck();
   updateKnownCounter();
-
-  if (!deck.length) {
-    el("frontWord").textContent = "أضف كلمات";
-    el("backMeaning").textContent = "لا توجد كلمات في القائمة";
-    return;
-  }
-  const left = unknownWords();
-  if (!left.length) { showAllDone(); return; }
-  startRound(left);
+  showHome();
 })();
 </script>
 </body>
