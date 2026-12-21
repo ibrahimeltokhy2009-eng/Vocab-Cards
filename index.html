@@ -176,6 +176,34 @@
     direction:ltr;text-align:center;max-width:100%;
   }
 
+  /* ---------- speaker button (pronunciation) ----------
+     The button is always in the page, but it stays hidden until the
+     browser reports an English voice (see the JS: body.tts-on). */
+  .speak{
+    display:none;                      /* switched on by body.tts-on */
+    flex-shrink:0;width:38px;height:38px;padding:0;
+    border-radius:50%;border:1px solid #dbe2ee;background:#fff;
+    color:var(--accent);cursor:pointer;
+    align-items:center;justify-content:center;
+    transition:transform .12s,background .2s,border-color .2s;
+    touch-action:manipulation;
+  }
+  body.tts-on .speak{display:inline-flex}
+  .speak:hover{background:var(--accent-soft);border-color:#c7d2fe}
+  .speak:active{transform:scale(.94)}
+  .speak:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(79,70,229,.28)}
+  .speak svg{width:19px;height:19px;display:block}
+  .speak.speaking{background:var(--accent-soft);border-color:#a5b4fc}
+  .speak.small{width:30px;height:30px}
+  .speak.small svg{width:15px;height:15px}
+
+  /* the English word and its speaker button, side by side */
+  .wordrow{
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    max-width:100%;direction:ltr;
+  }
+  .wordrow .word,.wordrow .qword{min-width:0;flex:0 1 auto}
+
   /* ---------- answer buttons (flashcard) ---------- */
   .answers{
     display:flex;gap:10px;
@@ -442,7 +470,10 @@
         <div id="card" class="card" role="button" tabindex="0" aria-label="اقلب البطاقة لرؤية المعنى">
           <div class="face front">
             <span class="badge" id="typeBadge">اسم</span>
-            <div class="word" id="frontWord">—</div>
+            <div class="wordrow">
+              <div class="word" id="frontWord">—</div>
+              <button id="speakFront" class="speak" type="button" aria-label="اسمع نطق الكلمة"></button>
+            </div>
             <div class="tap-hint">اضغط على البطاقة لرؤية المعنى</div>
           </div>
           <div class="face back">
@@ -462,14 +493,20 @@
     <!-- exercise 2: multiple choice (one English word, four Arabic meanings) -->
     <div id="choiceBlock" class="qbox" hidden>
       <div class="qtitle">اختر المعنى الصحيح</div>
-      <div class="qword" id="choiceWord">—</div>
+      <div class="wordrow">
+        <div class="qword" id="choiceWord">—</div>
+        <button id="speakChoice" class="speak" type="button" aria-label="اسمع نطق الكلمة"></button>
+      </div>
       <div class="options" id="choiceOptions"></div>
     </div>
 
     <!-- exercise 3: true or false (a word paired with a meaning) -->
     <div id="tfBlock" class="qbox" hidden>
       <div class="qtitle">هل هذا المعنى صحيح؟</div>
-      <div class="qword" id="tfWord">—</div>
+      <div class="wordrow">
+        <div class="qword" id="tfWord">—</div>
+        <button id="speakTF" class="speak" type="button" aria-label="اسمع نطق الكلمة"></button>
+      </div>
       <div class="tfpair" id="tfPair">—</div>
       <div class="tf">
         <button id="tfYes" class="tfbtn yes" type="button">صح</button>
@@ -791,6 +828,145 @@ function normalize(text) {
 }
 
 /* ============================================================
+   PRONUNCIATION  (the browser's own speech)
+
+   The app asks the Web Speech API to read the English word out
+   loud. Nothing is downloaded and no audio file is stored: the
+   voice already lives inside the browser / the phone.
+
+   If the device has no English voice, every speaker button stays
+   hidden, so he never sees a button that does nothing.
+   ============================================================ */
+const SPEAK_LANG = "en-GB";  /* British English, because this word list is
+                                British ("practise", "neighbour") and a
+                                British voice is clear for a learner. */
+const SPEAK_RATE = 0.92;     /* a little slower than normal, still natural */
+
+const speechOn =
+  ("speechSynthesis" in window) && ("SpeechSynthesisUtterance" in window);
+
+let englishVoice = null;     /* the voice we will use, once we found one */
+let speakingButton = null;   /* the button that is speaking right now */
+
+/* A small speaker icon, drawn inside the button. */
+const SPEAKER_ICON =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
+  'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+  '<path d="M4 9.6v4.8a1 1 0 0 0 1 1h2.6l4.4 3.4V5.2L7.6 8.6H5a1 1 0 0 0-1 1z"/>' +
+  '<path d="M16.4 8.9a4.5 4.5 0 0 1 0 6.2"/>' +
+  '<path d="M19 6.3a8 8 0 0 1 0 11.4"/></svg>';
+
+/* Look for an English voice. Browsers load their voices late, so this
+   runs again whenever the browser says the voice list changed. */
+function pickEnglishVoice() {
+  if (!speechOn) return;
+
+  let voices = [];
+  try { voices = window.speechSynthesis.getVoices() || []; } catch (err) { voices = []; }
+  if (!voices.length) return;            /* not loaded yet: try again later */
+
+  const sameLang = voices.filter(function (v) {
+    return v && v.lang && v.lang.replace("_", "-").toLowerCase() === SPEAK_LANG.toLowerCase();
+  });
+  const anyEnglish = voices.filter(function (v) {
+    return v && v.lang && v.lang.toLowerCase().indexOf("en") === 0;
+  });
+
+  englishVoice = sameLang[0] || anyEnglish[0] || null;
+
+  /* No English voice at all: hide the buttons instead of showing a
+     control that cannot do anything. */
+  document.body.classList.toggle("tts-on", !!englishVoice);
+}
+
+/* Remember which button is speaking, so it can be highlighted. */
+function markSpeaking(btn) {
+  if (speakingButton) speakingButton.classList.remove("speaking");
+  speakingButton = btn || null;
+  if (speakingButton) speakingButton.classList.add("speaking");
+}
+
+/* Stop whatever is playing. Called every time the card changes. */
+function stopSpeaking() {
+  if (!speechOn) return;
+  try { window.speechSynthesis.cancel(); } catch (err) { /* nothing to stop */ }
+  markSpeaking(null);
+}
+
+/* Say one English word out loud. */
+function speak(text, btn) {
+  const word = String(text || "").trim();
+  if (!speechOn || !englishVoice || !word) return;
+
+  try {
+    window.speechSynthesis.cancel();      /* one word at a time */
+    const say = new SpeechSynthesisUtterance(word);
+    say.voice = englishVoice;
+    say.lang = englishVoice.lang || SPEAK_LANG;
+    say.rate = SPEAK_RATE;
+    say.pitch = 1;
+    say.volume = 1;
+    say.onend = function () { markSpeaking(null); };
+    say.onerror = function () { markSpeaking(null); };
+    markSpeaking(btn);
+    window.speechSynthesis.speak(say);
+  } catch (err) {
+    markSpeaking(null);   /* the browser refused: the app still works */
+  }
+}
+
+/* Fill one of the speaker buttons that are already in the page. */
+function initSpeaker(btn) {
+  if (!btn) return;
+  btn.innerHTML = SPEAKER_ICON;
+  btn.setAttribute("title", "اسمع النطق");
+  btn.addEventListener("click", function (event) {
+    /* The button sits inside the flashcard, which flips when tapped:
+       this stops the tap from reaching the card. */
+    event.stopPropagation();
+    speak(btn.getAttribute("data-word") || "", btn);
+  });
+  /* Space or Enter on the button must not reach the card either. */
+  btn.addEventListener("keydown", function (event) { event.stopPropagation(); });
+}
+
+/* Point a speaker button at a word, and label it for a screen reader. */
+function setSpeakerWord(btn, word) {
+  if (!btn) return;
+  btn.setAttribute("data-word", word);
+  btn.setAttribute("aria-label", "اسمع نطق الكلمة: " + word);
+}
+
+/* Make a new speaker button (used in the word list and in the feedback). */
+function makeSpeakButton(word, extraClass) {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "speak" + (extraClass ? " " + extraClass : "");
+  initSpeaker(btn);
+  setSpeakerWord(btn, word);
+  return btn;
+}
+
+/* Switch on the three speaker buttons in the page, and find the voice. */
+function initSpeech() {
+  initSpeaker(el("speakFront"));
+  initSpeaker(el("speakChoice"));
+  initSpeaker(el("speakTF"));
+  if (!speechOn) return;               /* no Web Speech API: buttons stay hidden */
+
+  pickEnglishVoice();
+  try {
+    window.speechSynthesis.addEventListener("voiceschanged", pickEnglishVoice);
+  } catch (err) {
+    window.speechSynthesis.onvoiceschanged = pickEnglishVoice;
+  }
+
+  /* A few browsers fill their voice list only after the first touch.
+     This checks once more then, so the buttons can still appear. */
+  document.addEventListener("pointerdown", pickEnglishVoice, { once: true });
+}
+
+/* ============================================================
    BUILDING A ROUND
    A round is a list of cards: { w: the word, type: the exercise }.
    In "mixed" mode the four exercises take turns; in any other mode
@@ -817,6 +993,7 @@ function buildWords() {
 
 function startRound(words) {
   clearTimeout(autoTimer);
+  stopSpeaking();
   const plan = typePlan(words.length, settings.mode);
   round = words.map(function (w, i) { return { w: w, type: plan[i] }; });
 
@@ -839,6 +1016,7 @@ function startRound(words) {
    the four exercise areas is on screen. */
 function renderStep() {
   clearTimeout(autoTimer);
+  stopSpeaking();          /* nothing may keep playing on the next card */
   answered = false;
   el("feedback").hidden = true;
   el("nextBtn").hidden = true;
@@ -878,8 +1056,10 @@ function scheduleNext(ms) {
   autoTimer = setTimeout(function () { goNext(); }, ms);
 }
 
-/* One feedback line, used by the three quizzes. */
-function showFeedback(ok, text, correction) {
+/* One feedback line, used by the three quizzes.
+   "speakCorrection" adds a speaker button next to the correct spelling
+   (only "type the word" uses it, and only after a wrong answer). */
+function showFeedback(ok, text, correction, speakCorrection) {
   const box = el("feedback");
   box.textContent = "";
   box.className = "fb " + (ok ? "ok" : "no");
@@ -892,6 +1072,8 @@ function showFeedback(ok, text, correction) {
     english.dir = "ltr";
     english.textContent = correction.en;
     line.appendChild(english);
+    /* He could not spell it, so let him hear it. */
+    if (speakCorrection) line.appendChild(makeSpeakButton(correction.en, "small"));
     line.appendChild(document.createTextNode(" = " + correction.ar));
     box.appendChild(line);
   }
@@ -907,11 +1089,11 @@ function markRight(w) {
   scheduleNext(950);
 }
 
-function markWrong(w, correction) {
+function markWrong(w, correction, speakCorrection) {
   wrong++;
   review.push(w);
   el("wrongCount").textContent = String(wrong);
-  showFeedback(false, "إجابة خاطئة ✗ — الصحيح:", correction || { en: w.en, ar: w.ar });
+  showFeedback(false, "إجابة خاطئة ✗ — الصحيح:", correction || { en: w.en, ar: w.ar }, speakCorrection);
   el("nextBtn").hidden = false;
 }
 
@@ -923,6 +1105,7 @@ function renderFlash(w) {
   flipped = false;
   el("card").classList.remove("flipped");
   el("frontWord").textContent = w.en;
+  setSpeakerWord(el("speakFront"), w.en);   /* the speaker reads this word */
   el("backWord").textContent = w.en;
   el("backMeaning").textContent = w.ar;
   el("backExample").textContent = w.ex || "";
@@ -978,6 +1161,7 @@ function pickDistractors(w, count) {
 
 function renderChoice(w) {
   el("choiceWord").textContent = w.en;
+  setSpeakerWord(el("speakChoice"), w.en);
 
   const box = el("choiceOptions");
   box.textContent = "";
@@ -1026,6 +1210,7 @@ function answerChoice(option, button) {
    ============================================================ */
 function renderTF(w) {
   el("tfWord").textContent = w.en;
+  setSpeakerWord(el("speakTF"), w.en);
 
   const others = pickDistractors(w, 1);
   const meaningIsWrong = others.length > 0 && Math.random() < 0.5;
@@ -1111,7 +1296,7 @@ function checkType() {
     markRight(w);
   } else {
     input.classList.add("wrong");
-    markWrong(w, { en: w.en, ar: w.ar });   // shows the correct spelling
+    markWrong(w, { en: w.en, ar: w.ar }, true);   /* shows the correct spelling, with a speaker */
   }
 }
 
@@ -1120,6 +1305,7 @@ function checkType() {
    ============================================================ */
 function showEnd() {
   clearTimeout(autoTimer);
+  stopSpeaking();
   el("playScreen").hidden = true;
   el("homeScreen").hidden = true;
   el("manageScreen").hidden = true;
@@ -1161,6 +1347,7 @@ function showEnd() {
    ============================================================ */
 function showHome() {
   clearTimeout(autoTimer);
+  stopSpeaking();
   el("playScreen").hidden = true;
   el("endScreen").hidden = true;
   el("manageScreen").hidden = true;
@@ -1225,6 +1412,7 @@ let manageReturn = "home";     // which screen to go back to
 let roundChanged = false;      // did adding/deleting a word change the round?
 
 function openManage() {
+  stopSpeaking();
   if (!el("playScreen").hidden) manageReturn = "play";
   else if (!el("endScreen").hidden) manageReturn = "end";
   else manageReturn = "home";
@@ -1239,6 +1427,7 @@ function openManage() {
 }
 
 function closeManage() {
+  stopSpeaking();
   el("manageScreen").hidden = true;
 
   if (manageReturn === "play" && round.length) {
@@ -1287,6 +1476,7 @@ function renderMyWords() {
     del.setAttribute("aria-label", "حذف كلمة " + w.en);
 
     li.appendChild(en);
+    li.appendChild(makeSpeakButton(w.en, "small"));   /* hear his own word */
     li.appendChild(ar);
     li.appendChild(del);
     list.appendChild(li);
@@ -1475,6 +1665,7 @@ if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
 
 /* ---------- start ---------- */
 (function boot() {
+  initSpeech();
   refreshDeck();
   updateKnownCounter();
   showHome();
